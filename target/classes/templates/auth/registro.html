@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Registro - Boutique Uniformes</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.svg}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================================
+           BOUTIQUE UNIFORMES - REGISTRO COMPACTO
+           ======================================== */
+
+        :root {
+            /* Light Mode Colors */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --info-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: rgba(30, 41, 59, 0.9);
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(248, 250, 252, 0.95);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode Colors */
+            --primary-gradient: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            --secondary-gradient: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);
+            --success-gradient: linear-gradient(135deg, #06ffa5 0%, #00d4ff 100%);
+            --warning-gradient: linear-gradient(135deg, #ffbe0b 0%, #fb5607 100%);
+            --danger-gradient: linear-gradient(135deg, #ff006e 0%, #ff4081 100%);
+            --info-gradient: linear-gradient(135deg, #00d4ff 0%, #06ffa5 100%);
+            --glass-bg: rgba(0, 0, 0, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-light: rgba(255, 255, 255, 0.95);
+            --bg-primary: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            --bg-secondary: rgba(15, 15, 35, 0.95);
+        }
+
+        :root {
+            --border-radius: 14px;
+            --border-radius-sm: 10px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-x: hidden;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        /* FONDO ANIMADO MEJORADO - IGUAL AL LOGIN */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(79, 70, 229, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(124, 58, 237, 0.2) 0%, transparent 50%);
+            animation: backgroundGentleMove 25s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -3;
+        }
+
+        [data-theme="dark"] body::before {
+            background:
+                radial-gradient(circle at 20% 80%, rgba(255, 0, 110, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(131, 56, 236, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 255, 165, 0.15) 0%, transparent 50%);
+        }
+
+        @keyframes backgroundGentleMove {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.05) rotate(1deg);
+                opacity: 1;
+            }
+        }
+
+        /* GRID SUTIL */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="%234f46e5" stroke-width="0.2" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            animation: gridSlowMove 30s linear infinite;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        [data-theme="dark"] body::after {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="%23ff006e" stroke-width="0.2" opacity="0.08"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        }
+
+        @keyframes gridSlowMove {
+            0% {
+                transform: translateX(0) translateY(0);
+            }
+            100% {
+                transform: translateX(20px) translateY(20px);
+            }
+        }
+
+        /* PUNTOS FLOTANTES ANIMADOS */
+        .floating-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(79, 70, 229, 0.15);
+            animation: dotFloat 12s ease-in-out infinite;
+        }
+
+        [data-theme="dark"] .dot {
+            background: rgba(255, 0, 110, 0.12);
+        }
+
+        .dot:nth-child(1) {
+            width: 8px;
+            height: 8px;
+            top: 10%;
+            left: 15%;
+            animation-delay: 0s;
+            animation-duration: 15s;
+        }
+
+        .dot:nth-child(2) {
+            width: 12px;
+            height: 12px;
+            top: 70%;
+            left: 85%;
+            animation-delay: 3s;
+            animation-duration: 18s;
+        }
+
+        .dot:nth-child(3) {
+            width: 6px;
+            height: 6px;
+            top: 30%;
+            left: 75%;
+            animation-delay: 6s;
+            animation-duration: 12s;
+        }
+
+        .dot:nth-child(4) {
+            width: 10px;
+            height: 10px;
+            top: 80%;
+            left: 25%;
+            animation-delay: 9s;
+            animation-duration: 20s;
+        }
+
+        .dot:nth-child(5) {
+            width: 4px;
+            height: 4px;
+            top: 50%;
+            left: 10%;
+            animation-delay: 12s;
+            animation-duration: 14s;
+        }
+
+        .dot:nth-child(6) {
+            width: 14px;
+            height: 14px;
+            top: 20%;
+            left: 60%;
+            animation-delay: 2s;
+            animation-duration: 16s;
+        }
+
+        .dot:nth-child(7) {
+            width: 7px;
+            height: 7px;
+            top: 60%;
+            left: 50%;
+            animation-delay: 5s;
+            animation-duration: 13s;
+        }
+
+        .dot:nth-child(8) {
+            width: 9px;
+            height: 9px;
+            top: 90%;
+            left: 70%;
+            animation-delay: 8s;
+            animation-duration: 17s;
+        }
+
+        @keyframes dotFloat {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px) scale(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translateY(-30px) translateX(20px) scale(1.2);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-60px) translateX(-10px) scale(0.8);
+                opacity: 0.4;
+            }
+            75% {
+                transform: translateY(-30px) translateX(30px) scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        /* ===== ESTILOS ADICIONALES PARA FUNCIONALIDADES AVANZADAS ===== */
+        
+        /* Animación de sacudida para errores */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        /* Estilos para el indicador de fuerza de contraseña */
+        .password-strength {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .strength-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+        }
+        
+        .strength-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #94a3b8;
+            transition: color 0.3s ease;
+        }
+        
+        /* Estados de validación mejorados */
+        .form-control.is-valid {
+            border-color: #2ed573;
+            box-shadow: 0 0 20px rgba(46, 213, 115, 0.15);
+            background: rgba(46, 213, 115, 0.05);
+        }
+        
+        .form-control.is-invalid {
+            border-color: #ff4757;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.15);
+            background: rgba(255, 71, 87, 0.05);
+        }
+        
+        /* Efectos de foco mejorados */
+        .form-group.focused .input-icon {
+            color: #4f46e5;
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 8px rgba(79, 70, 229, 0.4));
+        }
+        
+        .form-group.focused .form-control {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+        }
+        
+        /* Estilos para el botón de envío con estados */
+        .btn-primary.btn-error {
+            background: linear-gradient(135deg, #ff4757, #ff6b7a);
+            transform: scale(0.98);
+        }
+        
+        .btn-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+        }
+        
+        /* Notificaciones modernas */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            max-width: 500px;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .notification-error {
+            border-left: 4px solid #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        
+        .notification-success {
+            border-left: 4px solid #2ed573;
+            background: rgba(46, 213, 115, 0.1);
+        }
+        
+        .notification i {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Animaciones de entrada mejoradas */
+        .form-group {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Efectos de hover mejorados */
+        .form-control:hover {
+            border-color: rgba(79, 70, 229, 0.6);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.1);
+        }
+        
+        /* Estilos para campos con iconos en estado de carga */
+        .input-icon.fa-spinner {
+            animation: spin 1s linear infinite;
+            color: #4f46e5;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mejoras para dispositivos móviles */
+        @media (max-width: 576px) {
+            .notification {
+                left: 16px;
+                right: 16px;
+                transform: translateY(-100px);
+                min-width: auto;
+            }
+            
+            .notification.show {
+                transform: translateY(0);
+            }
+            
+            .password-strength {
+                padding: 6px 10px;
+            }
+            
+            .strength-text {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* LÍNEAS CONECTORAS SUTILES */
+        .connecting-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            animation: lineMove 20s ease-in-out infinite;
+        }
+
+        [data-theme="dark"] .line {
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 110, 0.08), transparent);
+        }
+
+        .line:nth-child(1) {
+            width: 200px;
+            height: 1px;
+            top: 25%;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .line:nth-child(2) {
+            width: 150px;
+            height: 1px;
+            top: 60%;
+            left: -150px;
+            animation-delay: 5s;
+        }
+
+        .line:nth-child(3) {
+            width: 180px;
+            height: 1px;
+            top: 80%;
+            left: -180px;
+            animation-delay: 10s;
+        }
+
+        @keyframes lineMove {
+            0% {
+                transform: translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateX(calc(100vw + 200px));
+                opacity: 0;
+            }
+        }
+
+        /* Top controls */
+        .top-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Language button */
+        .language-button {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.8rem;
+            min-width: 100px;
+            position: relative;
+            overflow: hidden;
+            animation: buttonFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes buttonFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .language-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .language-button:hover::before {
+            left: 100%;
+        }
+
+        .language-button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: var(--glass-border);
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: buttonFloat 3s ease-in-out infinite 0.5s;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-gradient);
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(22px);
+            background: var(--warning-gradient);
+        }
+
+        .theme-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .theme-icon.sun {
+            right: 7px;
+            opacity: 1;
+        }
+
+        .theme-icon.moon {
+            left: 7px;
+            opacity: 0;
+        }
+
+        [data-theme="dark"] .theme-icon.sun {
+            opacity: 0;
+        }
+
+        [data-theme="dark"] .theme-icon.moon {
+            opacity: 1;
+        }
+
+        /* Register container COMPACTO */
+        .register-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            min-height: 450px;
+            animation: containerSlideIn 1s ease-out;
+            position: relative;
+        }
+
+        @keyframes containerSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .register-left {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            color: var(--text-light);
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid var(--glass-border);
+        }
+
+        .register-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%234f46e5" stroke-width="0.5" opacity="0.05"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            animation: patternFloat 25s ease-in-out infinite;
+        }
+
+        @keyframes patternFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(-20px) rotate(2deg);
+                opacity: 0.8;
+            }
+        }
+
+        .register-right {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 1.8rem;
+            position: relative;
+        }
+
+        [data-theme="dark"] .register-right {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary-gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            margin-bottom: 1rem;
+            animation: iconPulse 2s ease-in-out infinite;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        @keyframes iconPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+            }
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-light);
+            padding: 0.7rem 0.7rem 0.7rem 2.2rem;
+            transition: var(--transition-fast);
+            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+            height: calc(2.25rem + 2px);
+            width: 100%;
+        }
+
+        [data-theme="dark"] .form-control {
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(79, 70, 229, 0.6);
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+            color: var(--text-light);
+            outline: none;
+        }
+
+        [data-theme="dark"] .form-control:focus {
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 0.2rem rgba(255, 0, 110, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            z-index: 2;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus + .input-icon {
+            color: #4f46e5;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        [data-theme="dark"] .form-control:focus + .input-icon {
+            color: #ff006e;
+        }
+
+        /* Password strength indicator */
+        .password-strength {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .password-strength.show {
+            display: block;
+            animation: strengthSlideIn 0.3s ease-out;
+        }
+
+        @keyframes strengthSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak .strength-fill { 
+            width: 25%; 
+            background: var(--danger-gradient); 
+        }
+        .strength-fair .strength-fill { 
+            width: 50%; 
+            background: var(--warning-gradient); 
+        }
+        .strength-good .strength-fill { 
+            width: 75%; 
+            background: var(--info-gradient); 
+        }
+        .strength-strong .strength-fill { 
+            width: 100%; 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+        }
+
+        .strength-text {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Role selector */
+        .role-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .role-option {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: var(--text-secondary);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.75rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .role-option:hover::before {
+            left: 100%;
+        }
+
+        .role-option:hover {
+            border-color: rgba(79, 70, 229, 0.4);
+            color: var(--text-light);
+            transform: translateY(-2px);
+        }
+
+        .role-option.active {
+            background: var(--secondary-gradient);
+            border-color: var(--secondary-gradient);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        [data-theme="dark"] .role-option.active {
+            background: var(--secondary-gradient);
+            box-shadow: 0 4px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .role-option i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Buttons */
+        .btn-register {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-register::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-register:hover::before {
+            left: 100%;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-login-link {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-login-link:hover {
+            background: linear-gradient(135deg, #5b4fd9 0%, #6d31c2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Text colors */
+        .brand-title {
+            color: var(--text-light);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 1.3rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .brand-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .brand-description {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            line-height: 1.4;
+            margin-bottom: 0.8rem;
+        }
+
+        .feature-text {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .register-title {
+            color: var(--text-light);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 1.2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .register-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .feature-icon {
+            color: #10b981;
+            animation: iconGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes iconGlow {
+            0%, 100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(1.3);
+            }
+        }
+
+        [data-theme="dark"] .footer-text {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Language dropdown */
+        .language-dropdown {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--glass-shadow);
+            min-width: 140px;
+            z-index: 10000;
+            display: none;
+            overflow: hidden;
+            animation: dropdownSlideIn 0.3s ease-out;
+        }
+
+        @keyframes dropdownSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 0.6rem 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: var(--transition-fast);
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .language-option:hover {
+            background: rgba(79, 70, 229, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: var(--border-radius-sm);
+            padding: 0.6rem 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid;
+            font-size: 0.8rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        /* Validation styles */
+        .is-invalid {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+        }
+
+        .is-valid {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25) !important;
+        }
+
+        /* Form check */
+        .form-check-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .form-check-input:checked {
+            background: var(--secondary-gradient);
+            border-color: var(--secondary-gradient);
+        }
+
+        .form-check-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .register-container {
+                margin: 10px;
+                border-radius: 15px;
+                min-height: auto;
+                max-width: 100%;
+            }
+
+            .register-left,
+            .register-right {
+                padding: 1.3rem;
+            }
+
+            .brand-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .register-left,
+            .register-right {
+                padding: 1rem;
+            }
+
+            .form-control {
+                padding: 0.6rem 0.6rem 0.6rem 2rem;
+                height: calc(2.2rem + 2px);
+            }
+
+            .btn-register, .btn-login-link {
+                padding: 0.6rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Puntos flotantes animados -->
+    <div class="floating-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <!-- Líneas conectoras -->
+    <div class="connecting-lines">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+    </div>
+
+    <!-- Top Controls -->
+    <div class="top-controls">
+        <!-- Language Selector -->
+        <div class="language-selector">
+            <div class="language-button" onclick="toggleLanguageDropdown()" id="btnLang">
+                <i class="fas fa-globe globe-icon"></i>
+                <span class="language-text" id="languageText">Idioma</span>
+                <i class="fas fa-chevron-down chevron-icon"></i>
+            </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-sun theme-icon sun"></i>
+            <i class="fas fa-moon theme-icon moon"></i>
+        </div>
+    </div>
+
+    <!-- Language Dropdown -->
+    <div class="language-dropdown" id="languageDropdown">
+        <div class="language-option" onclick="changeLanguage('es')" data-lang="es">
+            <i class="fas fa-flag"></i>
+            <span>Español</span>
+        </div>
+        <div class="language-option" onclick="changeLanguage('en')" data-lang="en">
+            <i class="fas fa-flag"></i>
+            <span>English</span>
+        </div>
+    </div>
+
+    <div class="register-container">
+        <div class="row g-0 h-100">
+            <!-- Panel izquierdo -->
+            <div class="col-lg-6 register-left">
+                <div class="register-brand">
+                    <div class="brand-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2 class="fw-bold brand-title">Boutique Uniformes</h2>
+                    <p class="brand-subtitle" id="welcomeText">
+                        Únete a nosotros
+                    </p>
+                    <p class="brand-description" id="descriptionText">
+                        Crea tu cuenta para acceder a la mejor plataforma de gestión de uniformes.
+                    </p>
+
+                    <!-- Características -->
+                    <div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="fas fa-check-circle me-2 feature-icon"></i>
+                            <span class="feature-text" id="feature1Text">Gestión completa</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="fas fa-check-circle me-2 feature-icon"></i>
+                            <span class="feature-text" id="feature2Text">Fácil de usar</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle me-2 feature-icon"></i>
+                            <span class="feature-text" id="feature3Text">Soporte 24/7</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel derecho - Formulario -->
+            <div class="col-lg-6 register-right position-relative">
+                <div class="text-center">
+                    <h3 class="fw-bold register-title" id="registerTitle">Crear Cuenta</h3>
+                    <p class="register-subtitle" id="registerSubtitle">
+                        Completa el formulario para registrarte
+                    </p>
+                </div>
+
+                <!-- Mensajes de alerta -->
+                <div th:if="${success}" class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}">Éxito</span>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}">Error</span>
+                </div>
+
+                <!-- Formulario de registro -->
+                <form th:action="@{/registro}" 
+                      th:object="${usuario}"
+                      method="post" 
+                      autocomplete="off" 
+                      id="registroForm"
+                      class="needs-validation" 
+                      novalidate>
+                    
+                    <!-- Selector de Rol -->
+                    <div class="role-selector">
+                        <div class="role-option active" onclick="selectRole('EMPLEADO', this)">
+                            <i class="fas fa-user"></i>
+                            <span>Empleado</span>
+                        </div>
+                        <div class="role-option" onclick="selectRole('ADMINISTRADOR', this)">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Administrador</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="rolNombre" id="rolSeleccionado" value="EMPLEADO">
+                    
+                    <div class="row g-2">
+                        <!-- Nombre -->
+                        <div class="col-6">
+                            <div class="form-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       th:field="*{nombre}"
+                                       id="nombre"
+                                       required 
+                                       minlength="2"
+                                       maxlength="50"
+                                       pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
+                                       placeholder="Nombre" />
+                                <i class="fas fa-user input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Ingresa un nombre válido (solo letras, 2-50 caracteres)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Apellido -->
+                        <div class="col-6">
+                            <div class="form-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       th:field="*{apellido}"
+                                       id="apellido"
+                                       required 
+                                       minlength="2"
+                                       maxlength="50"
+                                       pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
+                                       placeholder="Apellido" />
+                                <i class="fas fa-user-tag input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Ingresa un apellido válido (solo letras, 2-50 caracteres)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-12">
+                            <div class="form-group">
+                                <input type="email" 
+                                       class="form-control" 
+                                       th:field="*{email}"
+                                       id="email"
+                                       required 
+                                       pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                                       placeholder="correo@ejemplo.com" />
+                                <i class="fas fa-envelope input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Ingresa un correo electrónico válido
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="col-12">
+                            <div class="form-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       th:field="*{username}"
+                                       id="username"
+                                       required 
+                                       minlength="3"
+                                       maxlength="20"
+                                       pattern="^[a-zA-Z0-9_]+$"
+                                       placeholder="nombre_usuario" />
+                                <i class="fas fa-at input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Usuario: 3-20 caracteres, solo letras, números y guión bajo
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-6">
+                            <div class="form-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       th:field="*{password}"
+                                       id="password"
+                                       required 
+                                       minlength="8"
+                                       placeholder="Contraseña" />
+                                <i class="fas fa-lock input-icon"></i>
+                                <div class="password-strength" id="passwordStrength">
+                                    <div class="strength-bar">
+                                        <div class="strength-fill"></div>
+                                    </div>
+                                    <div class="strength-text" id="strengthText">Ingresa una contraseña</div>
+                                </div>
+                                <div class="invalid-feedback">
+                                    La contraseña debe tener al menos 8 caracteres
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-6">
+                            <div class="form-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       name="confirmPassword" 
+                                       id="confirmPassword"
+                                       required 
+                                       placeholder="Confirmar" />
+                                <i class="fas fa-lock-open input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Las contraseñas no coinciden
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="col-12">
+                            <div class="form-group">
+                                <input type="tel" 
+                                       class="form-control" 
+                                       th:field="*{telefono}"
+                                       id="telefono"
+                                       pattern="^(\+593|0)[2-9][0-9]{8}$"
+                                       placeholder="0999999999 (opcional)" />
+                                <i class="fas fa-phone input-icon"></i>
+                                <div class="invalid-feedback">
+                                    Formato: 0999999999 o +593999999999
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="form-group mt-2">
+                        <div class="form-check d-flex align-items-start gap-2">
+                            <input type="checkbox" 
+                                   class="form-check-input" 
+                                   id="terms"
+                                   required 
+                                   style="margin-top: 0.15rem;">
+                            <label class="form-check-label" for="terms" style="font-size: 0.75rem; line-height: 1.3;">
+                                <span id="termsText">
+                                    Acepto los <a href="#" style="color: #4f46e5;">Términos y Condiciones</a>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-register mt-2" id="submitBtn">
+                        <div class="spinner-border btn-spinner" role="status" style="display: none;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <i class="fas fa-user-plus"></i>
+                        <span class="btn-text" id="registerButtonText">Crear Cuenta</span>
+                    </button>
+                </form>
+
+                <!-- Enlace de login -->
+                <div class="text-center mt-2">
+                    <p class="mb-0">
+                        <span class="footer-text" id="alreadyAccountText">¿Ya tienes cuenta?</span>
+                        <a th:href="@{/login}" class="btn-login-link login-link ms-1" id="loginLinkText">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Iniciar Sesión
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // DICCIONARIO DE TRADUCCIONES COMPLETO
+        const translations = {
+            es: {
+                title: "Crear Cuenta",
+                subtitle: "Únete a nuestra comunidad",
+                nameField: "Nombre",
+                lastNameField: "Apellido", 
+                emailField: "correo@ejemplo.com",
+                usernameField: "nombre_usuario",
+                passwordField: "Contraseña",
+                confirmPasswordField: "Confirmar",
+                phoneField: "0999999999 (opcional)",
+                roleEmployee: "Empleado",
+                roleAdmin: "Administrador",
+                createAccountBtn: "Crear Cuenta",
+                loginLink: "¿Ya tienes cuenta? Inicia sesión",
+                validationName: "Ingresa un nombre válido (solo letras, 2-50 caracteres)",
+                validationLastName: "Ingresa un apellido válido (solo letras, 2-50 caracteres)",
+                validationEmail: "Ingresa un correo electrónico válido",
+                validationUsername: "Usuario: 3-20 caracteres, solo letras, números y guión bajo",
+                validationPassword: "La contraseña debe tener al menos 8 caracteres",
+                validationConfirmPassword: "Las contraseñas no coinciden",
+                validationPhone: "Formato: 0999999999 o +593999999999",
+                passwordWeak: "Débil",
+                passwordMedium: "Media",
+                passwordStrong: "Fuerte - ¡Excelente seguridad!",
+                enterPassword: "Ingresa una contraseña",
+                creatingAccount: "Creando cuenta...",
+                completeFields: "Por favor completa todos los campos correctamente",
+                welcomeMessage: "¡Bienvenido! Completa el formulario para crear tu cuenta.",
+                // Textos del sidebar
+                languageText: 'Idioma',
+                welcomeText: 'Únete a nosotros',
+                descriptionText: 'Crea tu cuenta para acceder a la mejor plataforma de gestión de uniformes.',
+                feature1Text: 'Gestión completa',
+                feature2Text: 'Fácil de usar',
+                feature3Text: 'Soporte 24/7',
+                registerTitle: 'Crear Cuenta',
+                registerSubtitle: 'Completa el formulario para registrarte',
+                registerButtonText: 'Crear Cuenta',
+                alreadyAccountText: '¿Ya tienes cuenta?',
+                loginLinkText: 'Iniciar Sesión',
+                darkModeActivated: 'Modo oscuro activado',
+                lightModeActivated: 'Modo claro activado',
+                languageChangedSpanish: 'Idioma cambiado a Español',
+                passwordsNotMatch: 'Las contraseñas no coinciden',
+                passwordsMatch: 'Las contraseñas coinciden',
+                employeeRole: 'Empleado',
+                adminRole: 'Administrador'
+            },
+            en: {
+                title: "Create Account",
+                subtitle: "Join our community",
+                nameField: "First Name",
+                lastNameField: "Last Name",
+                emailField: "email@example.com", 
+                usernameField: "username",
+                passwordField: "Password",
+                confirmPasswordField: "Confirm",
+                phoneField: "0999999999 (optional)",
+                roleEmployee: "Employee",
+                roleAdmin: "Administrator", 
+                createAccountBtn: "Create Account",
+                loginLink: "Already have an account? Sign in",
+                validationName: "Enter a valid name (letters only, 2-50 characters)",
+                validationLastName: "Enter a valid last name (letters only, 2-50 characters)",
+                validationEmail: "Enter a valid email address",
+                validationUsername: "Username: 3-20 characters, letters, numbers and underscore only",
+                validationPassword: "Password must be at least 8 characters",
+                validationConfirmPassword: "Passwords do not match",
+                validationPhone: "Format: 0999999999 or +593999999999",
+                passwordWeak: "Weak",
+                passwordMedium: "Medium",
+                passwordStrong: "Strong - Excellent security!",
+                enterPassword: "Enter a password",
+                creatingAccount: "Creating account...",
+                completeFields: "Please complete all fields correctly",
+                welcomeMessage: "Welcome! Complete the form to create your account.",
+                // Sidebar texts
+                languageText: 'Language',
+                welcomeText: 'Join us',
+                descriptionText: 'Create your account to access the best uniform management platform.',
+                feature1Text: 'Complete management',
+                feature2Text: 'Easy to use',
+                feature3Text: '24/7 Support',
+                registerTitle: 'Create Account',
+                registerSubtitle: 'Complete the form to register',
+                registerButtonText: 'Create Account',
+                alreadyAccountText: 'Already have an account?',
+                loginLinkText: 'Sign In',
+                darkModeActivated: 'Dark mode activated',
+                lightModeActivated: 'Light mode activated',
+                languageChangedEnglish: 'Language changed to English',
+                passwordsNotMatch: 'Passwords do not match',
+                passwordsMatch: 'Passwords match',
+                employeeRole: 'Employee',
+                adminRole: 'Administrator'
+            }
+        };
+
+        let currentLang = 'es';
+        let formIsValid = false;
+
+        // FUNCIÓN PARA CAMBIAR IDIOMA COMPLETA
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Actualizar textos del formulario principal
+            document.querySelector('#registerTitle').textContent = t.title;
+            document.querySelector('#registerSubtitle').textContent = t.subtitle;
+            document.querySelector('#nombre').placeholder = t.nameField;
+            document.querySelector('#apellido').placeholder = t.lastNameField;
+            document.querySelector('#email').placeholder = t.emailField;
+            document.querySelector('#username').placeholder = t.usernameField;
+            document.querySelector('#password').placeholder = t.passwordField;
+            document.querySelector('#confirmPassword').placeholder = t.confirmPasswordField;
+            document.querySelector('#telefono').placeholder = t.phoneField;
+            
+            // Actualizar textos de roles
+            const roleOptions = document.querySelectorAll('.role-option span');
+            if (roleOptions.length >= 2) {
+                roleOptions[0].textContent = t.roleEmployee; // Empleado
+                roleOptions[1].textContent = t.roleAdmin;    // Administrador
+            }
+            
+            document.querySelector('.btn-text').textContent = t.createAccountBtn;
+            document.querySelector('.login-link').textContent = t.loginLink;
+            
+            // Actualizar validaciones
+            const invalidFeedbacks = document.querySelectorAll('.invalid-feedback');
+            if (invalidFeedbacks.length >= 7) {
+                invalidFeedbacks[0].textContent = t.validationName;
+                invalidFeedbacks[1].textContent = t.validationLastName;
+                invalidFeedbacks[2].textContent = t.validationEmail;
+                invalidFeedbacks[3].textContent = t.validationUsername;
+                invalidFeedbacks[4].textContent = t.validationPassword;
+                invalidFeedbacks[5].textContent = t.validationConfirmPassword;
+                invalidFeedbacks[6].textContent = t.validationPhone;
+            }
+            
+            // Actualizar sidebar
+            const sidebarElements = {
+                '#languageText': t.languageText,
+                '#welcomeText': t.welcomeText,
+                '#descriptionText': t.descriptionText,
+                '#feature1Text': t.feature1Text,
+                '#feature2Text': t.feature2Text,
+                '#feature3Text': t.feature3Text,
+                '#registerTitle': t.registerTitle,
+                '#registerSubtitle': t.registerSubtitle,
+                '#registerButtonText': t.registerButtonText,
+                '#alreadyAccountText': t.alreadyAccountText
+            };
+            
+            Object.entries(sidebarElements).forEach(([selector, text]) => {
+                const element = document.querySelector(selector);
+                if (element) element.textContent = text;
+            });
+            
+            // Guardar preferencia
+            localStorage.setItem('language', lang);
+            
+            // Mostrar notificación
+            const message = lang === 'es' ? t.languageChangedSpanish : t.languageChangedEnglish;
+            showNotification(message, 'success');
+        }
+
+        // FUNCIÓN PARA CAMBIAR TEMA
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const t = translations[currentLang];
+            const message = newTheme === 'dark' ? t.darkModeActivated : t.lightModeActivated;
+            showNotification(message, 'success');
+        }
+
+        // FUNCIÓN PARA VERIFICAR FUERZA DE CONTRASEÑA
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            let messages = [];
+            
+            if (password.length >= 8) {
+                strength += 20;
+            } else {
+                messages.push('8+ chars');
+            }
+            
+            if (/[a-z]/.test(password)) {
+                strength += 20;
+            } else {
+                messages.push('lowercase');
+            }
+            
+            if (/[A-Z]/.test(password)) {
+                strength += 20;
+            } else {
+                messages.push('uppercase');
+            }
+            
+            if (/[0-9]/.test(password)) {
+                strength += 20;
+            } else {
+                messages.push('number');
+            }
+            
+            if (/[^A-Za-z0-9]/.test(password)) {
+                strength += 20;
+            } else {
+                messages.push('symbol');
+            }
+            
+            return { strength, messages };
+        }
+
+        // FUNCIÓN PARA ACTUALIZAR INDICADOR DE FUERZA
+        function updatePasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.querySelector('.strength-fill');
+            const strengthText = document.getElementById('strengthText');
+            const t = translations[currentLang];
+            
+            if (!password) {
+                strengthBar.style.width = '0%';
+                strengthText.textContent = t.enterPassword;
+                strengthText.style.color = '#94a3b8';
+                return;
+            }
+            
+            const result = checkPasswordStrength(password);
+            strengthBar.style.width = result.strength + '%';
+            
+            if (result.strength < 40) {
+                strengthBar.style.background = 'linear-gradient(45deg, #ff4757, #ff6b7a)';
+                strengthText.textContent = `${t.passwordWeak}: ${result.messages.join(', ')}`;
+                strengthText.style.color = '#ff4757';
+            } else if (result.strength < 80) {
+                strengthBar.style.background = 'linear-gradient(45deg, #ffa502, #ffb833)';
+                strengthText.textContent = `${t.passwordMedium}: ${result.messages.join(', ')}`;
+                strengthText.style.color = '#ffa502';
+            } else {
+                strengthBar.style.background = 'linear-gradient(45deg, #2ed573, #7bed9f)';
+                strengthText.textContent = t.passwordStrong;
+                strengthText.style.color = '#2ed573';
+            }
+        }
+
+        // FUNCIÓN PARA VERIFICAR COINCIDENCIA DE CONTRASEÑAS
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const confirmInput = document.getElementById('confirmPassword');
+            
+            if (confirmPassword && password !== confirmPassword) {
+                confirmInput.classList.add('is-invalid');
+                confirmInput.classList.remove('is-valid');
+                return false;
+            } else if (confirmPassword && password === confirmPassword) {
+                confirmInput.classList.add('is-valid');
+                confirmInput.classList.remove('is-invalid');
+                return true;
+            }
+            confirmInput.classList.remove('is-valid', 'is-invalid');
+            return confirmPassword === '';
+        }
+
+        // FUNCIÓN PARA VALIDAR CAMPO INDIVIDUAL
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            
+            if (isValid) {
+                field.classList.add('is-valid');
+                field.classList.remove('is-invalid');
+                showFieldSuccess(field);
+            } else {
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                showFieldError(field);
+            }
+            
+            return isValid;
+        }
+
+        // FUNCIÓN PARA MOSTRAR ÉXITO EN CAMPO
+        function showFieldSuccess(field) {
+            const icon = field.closest('.form-group').querySelector('.input-icon');
+            if (icon) {
+                icon.style.color = '#2ed573';
+                icon.style.transform = 'scale(1.1)';
+                icon.style.transition = 'all 0.3s ease';
+            }
+        }
+
+        // FUNCIÓN PARA MOSTRAR ERROR EN CAMPO
+        function showFieldError(field) {
+            const icon = field.closest('.form-group').querySelector('.input-icon');
+            if (icon) {
+                icon.style.color = '#ff4757';
+                icon.style.transform = 'scale(1.1)';
+                icon.style.transition = 'all 0.3s ease';
+            }
+            
+            // Animación de sacudida
+            field.classList.add('shake');
+            setTimeout(() => field.classList.remove('shake'), 500);
+        }
+
+        // FUNCIÓN PARA MOSTRAR NOTIFICACIONES
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // FUNCIÓN PARA SIMULAR VERIFICACIÓN DE DISPONIBILIDAD
+        function checkAvailability(field, value) {
+            const icon = field.closest('.form-group').querySelector('.input-icon');
+            if (!icon) return;
+            
+            // Guardar clase original
+            const originalClass = icon.className;
+            icon.className = 'fas fa-spinner fa-spin input-icon';
+            
+            // Simular verificación
+            setTimeout(() => {
+                icon.className = originalClass;
+                field.classList.add('is-valid');
+                field.classList.remove('is-invalid');
+                showFieldSuccess(field);
+            }, 1000);
+        }
+
+        // CONFIGURAR VALIDACIÓN DEL FORMULARIO
+        function setupValidation() {
+            const form = document.getElementById('registroForm');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            
+            if (!form || !passwordInput || !confirmPasswordInput) return;
+            
+            // Eventos para fuerza de contraseña
+            passwordInput.addEventListener('input', () => {
+                updatePasswordStrength();
+                checkPasswordMatch();
+            });
+            
+            // Eventos para confirmar contraseña
+            confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+            
+            // Validación en tiempo real
+            const requiredFields = form.querySelectorAll('input[required]');
+            requiredFields.forEach(field => {
+                field.addEventListener('blur', () => validateField(field));
+                field.addEventListener('input', () => {
+                    if (field.classList.contains('is-invalid')) {
+                        validateField(field);
+                    }
+                });
+                
+                // Efectos de foco
+                field.addEventListener('focus', () => {
+                    const formGroup = field.closest('.form-group');
+                    if (formGroup) formGroup.classList.add('focused');
+                });
+                
+                field.addEventListener('blur', () => {
+                    const formGroup = field.closest('.form-group');
+                    if (formGroup) formGroup.classList.remove('focused');
+                });
+            });
+            
+            // Verificación de disponibilidad para username y email
+            let checkTimeout;
+            [usernameInput, emailInput].forEach(field => {
+                if (field) {
+                    field.addEventListener('input', () => {
+                        const value = field.value;
+                        if (value.length > 3) {
+                            clearTimeout(checkTimeout);
+                            checkTimeout = setTimeout(() => {
+                                checkAvailability(field, value);
+                            }, 800);
+                        }
+                    });
+                }
+            });
+            
+            // Envío del formulario con validación completa
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                let allValid = true;
+                const submitBtn = document.getElementById('submitBtn');
+                const btnText = submitBtn?.querySelector('.btn-text');
+                const btnSpinner = submitBtn?.querySelector('.btn-spinner');
+                const t = translations[currentLang];
+                
+                // Validar todos los campos requeridos
+                requiredFields.forEach(field => {
+                    if (!validateField(field)) {
+                        allValid = false;
+                    }
+                });
+                
+                // Verificar coincidencia de contraseñas
+                if (!checkPasswordMatch()) {
+                    allValid = false;
+                }
+                
+                // Verificar fuerza de la contraseña
+                const passwordStrength = checkPasswordStrength(passwordInput.value);
+                if (passwordStrength.strength < 60) {
+                    passwordInput.classList.add('is-invalid');
+                    allValid = false;
+                }
+                
+                if (allValid) {
+                    // Mostrar estado de carga
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        if (btnText) btnText.textContent = t.creatingAccount;
+                        if (btnSpinner) btnSpinner.style.display = 'inline-block';
+                    }
+                    
+                    // Simular procesamiento y luego enviar
+                    setTimeout(() => {
+                        this.submit();
+                    }, 1500);
+                } else {
+                    // Animación de error
+                    if (submitBtn) {
+                        submitBtn.classList.add('btn-error');
+                        setTimeout(() => submitBtn.classList.remove('btn-error'), 300);
+                    }
+                    
+                    // Mostrar mensaje de error
+                    showNotification(t.completeFields, 'error');
+                }
+            });
+        }
+
+        // CREAR LÍNEAS DE FONDO
+        function createBackgroundLines() {
+            const linesContainer = document.createElement('div');
+            linesContainer.className = 'connecting-lines';
+            
+            for (let i = 0; i < 5; i++) {
+                const line = document.createElement('div');
+                line.className = 'line';
+                line.style.cssText = `
+                    width: 2px;
+                    height: 100px;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    animation-delay: ${Math.random() * 10}s;
+                `;
+                linesContainer.appendChild(line);
+            }
+            
+            document.body.appendChild(linesContainer);
+        }
+
+        // ANIMACIONES DE ENTRADA
+        function animateFormElements() {
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach((group, index) => {
+                group.style.cssText = `
+                    opacity: 0;
+                    transform: translateY(20px);
+                `;
+                
+                setTimeout(() => {
+                    group.style.cssText = `
+                        opacity: 1;
+                        transform: translateY(0);
+                        transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+                    `;
+                }, index * 100);
+            });
+        }
+
+        // MOSTRAR NOTIFICACIÓN DE BIENVENIDA
+        function showWelcomeNotification() {
+            const t = translations[currentLang];
+            setTimeout(() => {
+                showNotification(t.welcomeMessage, 'success');
+            }, 1000);
+        }
+
+        // FUNCIÓN PARA SELECCIONAR ROL
+        function selectRole(role, element) {
+            // Remover clase activa de todos los elementos
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            
+            // Agregar clase activa al elemento seleccionado
+            element.classList.add('active');
+            
+            // Establecer el valor del campo oculto
+            document.getElementById('rolSeleccionado').value = role;
+            
+            // Mostrar notificación
+            const currentLang = getCurrentLanguage();
+            const t = translations[currentLang];
+            const roleName = role === 'EMPLEADO' ? t.employeeRole : t.adminRole;
+            showNotification(`Rol seleccionado: ${roleName}`, 'success');
+        }
+
+        // FUNCIÓN PARA OBTENER IDIOMA ACTUAL
+        function getCurrentLanguage() {
+            return localStorage.getItem('language') || 'es';
+        }
+
+        // FUNCIÓN PARA ALTERNAR DROPDOWN DE IDIOMA
+        function toggleLanguageDropdown() {
+            const btn = document.getElementById('btnLang');
+            const dropdown = document.getElementById('languageDropdown');
+
+            // Calcular posición del botón
+            const rect = btn.getBoundingClientRect();
+            dropdown.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+            dropdown.style.left = (rect.left + window.scrollX) + 'px';
+
+            // Toggle dropdown y animación del chevron
+            dropdown.classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+
+        // CERRAR DROPDOWNS AL HACER CLIC FUERA
+        document.addEventListener('click', function (event) {
+            const languageSelector = document.querySelector('.language-selector');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageBtn = document.getElementById('btnLang');
+
+            // Cerrar dropdown de idioma
+            if (!languageSelector?.contains(event.target) && !languageDropdown?.contains(event.target)) {
+                languageDropdown?.classList.remove('show');
+                languageBtn?.classList.remove('active');
+            }
+        });
+
+        // INICIALIZAR CUANDO EL DOM ESTÉ LISTO
+        document.addEventListener('DOMContentLoaded', function () {
+            // Cargar preferencias guardadas
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedLang = localStorage.getItem('language') || 'es';
+
+            document.body.setAttribute('data-theme', savedTheme);
+            changeLanguage(savedLang);
+            setupValidation();
+            createBackgroundLines();
+            
+            // Animar elementos después de un pequeño delay
+            setTimeout(animateFormElements, 200);
+            
+            // Mostrar notificación de bienvenida
+            showWelcomeNotification();
+        });
+    </script>
+</body>
+</html>

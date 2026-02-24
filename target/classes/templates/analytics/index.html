@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Analytics - Boutique Uniformes</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.svg}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            /* Colores principales */
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --secondary-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --info-gradient: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+
+            /* Variables de tema claro */
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-light: rgba(255, 255, 255, 0.95);
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --border-radius-sm: 12px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            --bg-secondary: linear-gradient(135deg, #16213e 0%, #0f4c75 100%);
+            --glass-bg: rgba(0, 0, 0, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --text-light: rgba(255, 255, 255, 0.95);
+            --text-secondary: rgba(255, 255, 255, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        /* Puntos flotantes animados */
+        .floating-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: dotFloat 6s ease-in-out infinite;
+        }
+
+        [data-theme="dark"] .dot {
+            background: rgba(255, 0, 110, 0.3);
+        }
+
+        .dot:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
+        .dot:nth-child(2) { top: 60%; left: 80%; animation-delay: 1s; }
+        .dot:nth-child(3) { top: 80%; left: 40%; animation-delay: 2s; }
+        .dot:nth-child(4) { top: 40%; left: 10%; animation-delay: 3s; }
+        .dot:nth-child(5) { top: 10%; left: 70%; animation-delay: 4s; }
+        .dot:nth-child(6) { top: 70%; left: 20%; animation-delay: 5s; }
+
+        @keyframes dotFloat {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.4; }
+            50% { transform: translateY(-20px) scale(1.2); opacity: 0.8; }
+        }
+
+        /* Top controls */
+        .top-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Language button */
+        .language-button {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.8rem;
+            min-width: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .language-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-gradient);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(22px);
+            background: var(--warning-gradient);
+        }
+
+        .theme-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .theme-icon.sun { right: 7px; opacity: 1; }
+        .theme-icon.moon { left: 7px; opacity: 0; }
+
+        [data-theme="dark"] .theme-icon.sun { opacity: 0; }
+        [data-theme="dark"] .theme-icon.moon { opacity: 1; }
+
+        /* Language dropdown */
+        .language-dropdown {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--glass-shadow);
+            min-width: 140px;
+            z-index: 10000;
+            display: none;
+            overflow: hidden;
+        }
+
+        .language-dropdown.show {
+            display: block;
+            animation: dropdownSlideIn 0.3s ease-out;
+        }
+
+        @keyframes dropdownSlideIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .language-option {
+            padding: 0.6rem 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: var(--transition-fast);
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .language-option:hover {
+            background: rgba(79, 70, 229, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Container principal */
+        .analytics-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--glass-shadow);
+            margin: 80px 20px 20px;
+            min-height: calc(100vh - 120px);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .analytics-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .analytics-title {
+            color: var(--text-light);
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .analytics-title i {
+            background: var(--secondary-gradient);
+            padding: 0.5rem;
+            border-radius: 12px;
+            color: white;
+        }
+
+        /* Navigation */
+        .analytics-nav {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+        }
+
+        .nav-pills .nav-link {
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            margin-right: 0.5rem;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--text-light);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        /* Cards */
+        .metric-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .metric-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-card .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Chart containers */
+        .chart-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            color: var(--text-light);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Table */
+        .table {
+            color: var(--text-light);
+            background: transparent;
+        }
+
+        .table thead th {
+            border-color: var(--glass-border);
+            color: var(--text-light);
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .table tbody td {
+            border-color: var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Buttons */
+        .btn-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            color: var(--text-light);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .btn-glass:hover {
+            background: rgba(79, 70, 229, 0.2);
+            transform: translateY(-2px);
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .analytics-container {
+                margin: 60px 10px 10px;
+            }
+            
+            .analytics-header {
+                padding: 1rem;
+            }
+            
+            .analytics-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Puntos flotantes animados -->
+    <div class="floating-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <!-- Top Controls -->
+    <div class="top-controls">
+        <!-- Language Selector -->
+        <div class="language-selector">
+            <div class="language-button" onclick="toggleLanguageDropdown()" id="btnLang">
+                <i class="fas fa-globe globe-icon"></i>
+                <span class="language-text" id="languageText">Idioma</span>
+                <i class="fas fa-chevron-down chevron-icon"></i>
+            </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-sun theme-icon sun"></i>
+            <i class="fas fa-moon theme-icon moon"></i>
+        </div>
+    </div>
+
+    <!-- Language Dropdown -->
+    <div class="language-dropdown" id="languageDropdown">
+        <div class="language-option" onclick="changeLanguage('es')" data-lang="es">
+            <i class="fas fa-flag"></i>
+            <span>Español</span>
+        </div>
+        <div class="language-option" onclick="changeLanguage('en')" data-lang="en">
+            <i class="fas fa-flag"></i>
+            <span>English</span>
+        </div>
+    </div>
+
+    <!-- Container principal -->
+    <div class="analytics-container">
+        <!-- Header -->
+        <div class="analytics-header">
+            <h1 class="analytics-title" id="analyticsTitle">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics y Reportes</span>
+            </h1>
+            <div class="d-flex gap-2">
+                <button class="btn-glass" onclick="exportData()">
+                    <i class="fas fa-download me-2"></i>
+                    <span id="exportBtn">Exportar</span>
+                </button>
+                <button class="btn-glass" onclick="location.href='/dashboard'">
+                    <i class="fas fa-home me-2"></i>
+                    <span id="dashboardBtn">Dashboard</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="analytics-nav">
+            <ul class="nav nav-pills">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#overview" id="overviewTab">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        <span>Resumen</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#sales" id="salesTab">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        <span>Ventas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#products" id="productsTab">
+                        <i class="fas fa-box me-2"></i>
+                        <span>Productos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#customers" id="customersTab">
+                        <i class="fas fa-users me-2"></i>
+                        <span>Clientes</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <div class="p-4">
+            <!-- Cards de métricas -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="value" id="totalUsers">125</div>
+                        <div class="label" id="totalUsersLabel">Total Usuarios</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="value" id="salesMonth">$15,240</div>
+                        <div class="label" id="salesMonthLabel">Ventas del Mes</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="value" id="totalProducts">342</div>
+                        <div class="label" id="totalProductsLabel">Productos</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="value" id="growthRate">+12%</div>
+                        <div class="label" id="growthRateLabel">Crecimiento</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-card">
+                        <h5 class="chart-title">
+                            <i class="fas fa-chart-bar"></i>
+                            <span id="salesChartTitle">Ventas por Mes</span>
+                        </h5>
+                        <canvas id="ventasChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-card">
+                        <h5 class="chart-title">
+                            <i class="fas fa-chart-pie"></i>
+                            <span id="productsChartTitle">Productos más Vendidos</span>
+                        </h5>
+                        <canvas id="productosChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de datos recientes -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="chart-card">
+                        <h5 class="chart-title">
+                            <i class="fas fa-table"></i>
+                            <span id="recentSalesTitle">Ventas Recientes</span>
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th id="dateHeader">Fecha</th>
+                                        <th id="customerHeader">Cliente</th>
+                                        <th id="productHeader">Producto</th>
+                                        <th id="quantityHeader">Cantidad</th>
+                                        <th id="totalHeader">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2025-07-14</td>
+                                        <td>María García</td>
+                                        <td>Uniforme Escolar</td>
+                                        <td>2</td>
+                                        <td>$120.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-07-13</td>
+                                        <td>Juan Pérez</td>
+                                        <td>Camisa Corporativa</td>
+                                        <td>5</td>
+                                        <td>$250.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-07-12</td>
+                                        <td>Ana López</td>
+                                        <td>Pantalón Uniformes</td>
+                                        <td>3</td>
+                                        <td>$180.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // DICCIONARIO DE TRADUCCIONES
+        const translations = {
+            es: {
+                analyticsTitle: 'Analytics y Reportes',
+                exportBtn: 'Exportar',
+                dashboardBtn: 'Dashboard',
+                overviewTab: 'Resumen',
+                salesTab: 'Ventas',
+                productsTab: 'Productos',
+                customersTab: 'Clientes',
+                totalUsersLabel: 'Total Usuarios',
+                salesMonthLabel: 'Ventas del Mes',
+                totalProductsLabel: 'Productos',
+                growthRateLabel: 'Crecimiento',
+                salesChartTitle: 'Ventas por Mes',
+                productsChartTitle: 'Productos más Vendidos',
+                recentSalesTitle: 'Ventas Recientes',
+                dateHeader: 'Fecha',
+                customerHeader: 'Cliente',
+                productHeader: 'Producto',
+                quantityHeader: 'Cantidad',
+                totalHeader: 'Total',
+                languageText: 'Idioma',
+                darkModeActivated: 'Modo oscuro activado',
+                lightModeActivated: 'Modo claro activado',
+                languageChangedSpanish: 'Idioma cambiado a Español'
+            },
+            en: {
+                analyticsTitle: 'Analytics & Reports',
+                exportBtn: 'Export',
+                dashboardBtn: 'Dashboard',
+                overviewTab: 'Overview',
+                salesTab: 'Sales',
+                productsTab: 'Products',
+                customersTab: 'Customers',
+                totalUsersLabel: 'Total Users',
+                salesMonthLabel: 'Monthly Sales',
+                totalProductsLabel: 'Products',
+                growthRateLabel: 'Growth',
+                salesChartTitle: 'Sales by Month',
+                productsChartTitle: 'Top Selling Products',
+                recentSalesTitle: 'Recent Sales',
+                dateHeader: 'Date',
+                customerHeader: 'Customer',
+                productHeader: 'Product',
+                quantityHeader: 'Quantity',
+                totalHeader: 'Total',
+                languageText: 'Language',
+                darkModeActivated: 'Dark mode activated',
+                lightModeActivated: 'Light mode activated',
+                languageChangedEnglish: 'Language changed to English'
+            }
+        };
+
+        let currentLang = 'es';
+
+        // FUNCIÓN PARA CAMBIAR IDIOMA
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Actualizar elementos de la interfaz
+            const elements = {
+                '#analyticsTitle span': t.analyticsTitle,
+                '#exportBtn': t.exportBtn,
+                '#dashboardBtn': t.dashboardBtn,
+                '#overviewTab span': t.overviewTab,
+                '#salesTab span': t.salesTab,
+                '#productsTab span': t.productsTab,
+                '#customersTab span': t.customersTab,
+                '#totalUsersLabel': t.totalUsersLabel,
+                '#salesMonthLabel': t.salesMonthLabel,
+                '#totalProductsLabel': t.totalProductsLabel,
+                '#growthRateLabel': t.growthRateLabel,
+                '#salesChartTitle span': t.salesChartTitle,
+                '#productsChartTitle span': t.productsChartTitle,
+                '#recentSalesTitle span': t.recentSalesTitle,
+                '#dateHeader': t.dateHeader,
+                '#customerHeader': t.customerHeader,
+                '#productHeader': t.productHeader,
+                '#quantityHeader': t.quantityHeader,
+                '#totalHeader': t.totalHeader,
+                '#languageText': t.languageText
+            };
+            
+            Object.entries(elements).forEach(([selector, text]) => {
+                const element = document.querySelector(selector);
+                if (element) element.textContent = text;
+            });
+            
+            // Guardar preferencia
+            localStorage.setItem('language', lang);
+            
+            // Mostrar notificación
+            const message = lang === 'es' ? t.languageChangedSpanish : t.languageChangedEnglish;
+            showNotification(message, 'success');
+            
+            // Cerrar dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+        }
+
+        // FUNCIÓN PARA CAMBIAR TEMA
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const t = translations[currentLang];
+            const message = newTheme === 'dark' ? t.darkModeActivated : t.lightModeActivated;
+            showNotification(message, 'success');
+        }
+
+        // FUNCIÓN PARA ALTERNAR DROPDOWN DE IDIOMA
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // FUNCIÓN PARA MOSTRAR NOTIFICACIONES
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--glass-border);
+                border-radius: 12px;
+                padding: 1rem 1.5rem;
+                color: var(--text-light);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // FUNCIÓN PARA EXPORTAR DATOS
+        function exportData() {
+            showNotification('Exportando datos...', 'info');
+            // Aquí iría la lógica real de exportación
+        }
+
+        // CERRAR DROPDOWN AL HACER CLIC FUERA
+        document.addEventListener('click', function (event) {
+            const languageSelector = document.querySelector('.language-selector');
+            const languageDropdown = document.getElementById('languageDropdown');
+
+            if (!languageSelector?.contains(event.target) && !languageDropdown?.contains(event.target)) {
+                languageDropdown?.classList.remove('show');
+            }
+        });
+
+        // CONFIGURACIÓN DE GRÁFICOS
+        function setupCharts() {
+            // Gráfico de ventas por mes
+            const ventasCtx = document.getElementById('ventasChart').getContext('2d');
+            new Chart(ventasCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                    datasets: [{
+                        label: 'Ventas ($)',
+                        data: [12000, 15000, 8000, 18000, 22000, 15240],
+                        backgroundColor: 'rgba(79, 70, 229, 0.3)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.8)'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.8)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.8)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de productos más vendidos
+            const productosCtx = document.getElementById('productosChart').getContext('2d');
+            new Chart(productosCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Uniformes Escolares', 'Camisas Corporativas', 'Pantalones', 'Accesorios'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(6, 182, 212, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(79, 70, 229, 1)',
+                            'rgba(6, 182, 212, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.8)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', function () {
+            // Cargar preferencias guardadas
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedLang = localStorage.getItem('language') || 'es';
+
+            document.body.setAttribute('data-theme', savedTheme);
+            changeLanguage(savedLang);
+            
+            // Configurar gráficos
+            setupCharts();
+            
+            // Mostrar notificación de bienvenida
+            setTimeout(() => {
+                const t = translations[currentLang];
+                showNotification('Bienvenido a Analytics', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

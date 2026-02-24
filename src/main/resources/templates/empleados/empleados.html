@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Empleados - Boutique Uniformes</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.svg}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================================
+           BOUTIQUE UNIFORMES - EMPLEADOS OPTIMIZADO
+           ======================================== */
+
+        :root {
+            /* Light Mode Colors */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --info-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: rgba(30, 41, 59, 0.9);
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(248, 250, 252, 0.95);
+            --accent-color: #4f46e5;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --table-bg: rgba(255, 255, 255, 0.95);
+            --table-text: #1e293b;
+            --table-hover: rgba(79, 70, 229, 0.1);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode Colors */
+            --primary-gradient: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            --secondary-gradient: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);
+            --success-gradient: linear-gradient(135deg, #06ffa5 0%, #00d4ff 100%);
+            --warning-gradient: linear-gradient(135deg, #ffbe0b 0%, #fb5607 100%);
+            --danger-gradient: linear-gradient(135deg, #ff006e 0%, #ff4081 100%);
+            --info-gradient: linear-gradient(135deg, #00d4ff 0%, #06ffa5 100%);
+            --glass-bg: rgba(0, 0, 0, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-light: rgba(255, 255, 255, 0.95);
+            --bg-primary: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            --bg-secondary: rgba(15, 15, 35, 0.95);
+            --accent-color: #ff006e;
+            --card-bg: rgba(0, 0, 0, 0.4);
+            --table-bg: rgba(0, 0, 0, 0.6);
+            --table-text: #ffffff;
+            --table-hover: rgba(255, 0, 110, 0.1);
+        }
+
+        :root {
+            --border-radius: 14px;
+            --border-radius-sm: 10px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+        /* ANIMACIONES DE FONDO */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 25%, var(--accent-color)20 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, var(--accent-color)15 0%, transparent 50%);
+            animation: waveMotion 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -3;
+        }
+
+        @keyframes waveMotion {
+            0%, 100% { 
+                transform: translateY(0px) scale(1);
+                opacity: 0.6;
+            }
+            50% { 
+                transform: translateY(-20px) scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, var(--accent-color)08 1px, transparent 1px),
+                radial-gradient(circle at 80% 20%, var(--accent-color)08 1px, transparent 1px),
+                radial-gradient(circle at 40% 40%, var(--accent-color)08 1px, transparent 1px);
+            background-size: 100px 100px, 150px 150px, 200px 200px;
+            animation: particleFloat 12s linear infinite;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(0px) translateX(0px); }
+            100% { transform: translateY(-50px) translateX(20px); }
+        }
+
+        /* Top controls */
+        .top-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .language-button {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 0.6rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.85rem;
+            min-width: 110px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .language-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-color)15, transparent);
+            transition: left 0.6s ease;
+        }
+
+        .language-button:hover::before {
+            left: 100%;
+        }
+
+        .language-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-color);
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: var(--secondary-gradient);
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(24px);
+            background: var(--warning-gradient);
+        }
+
+        .theme-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .theme-icon.sun {
+            right: 7px;
+            opacity: 1;
+        }
+
+        .theme-icon.moon {
+            left: 7px;
+            opacity: 0;
+        }
+
+        [data-theme="dark"] .theme-icon.sun {
+            opacity: 0;
+        }
+
+        [data-theme="dark"] .theme-icon.moon {
+            opacity: 1;
+        }
+
+        /* Main container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Botón de regreso */
+        .back-button {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 0.6rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-color)15, transparent);
+            transition: left 0.6s ease;
+        }
+
+        .back-button:hover::before {
+            left: 100%;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-color);
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        /* Header section */
+        .page-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--glass-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                linear-gradient(45deg, transparent 30%, var(--accent-color)05 50%, transparent 70%);
+            animation: patternShift 10s ease-in-out infinite;
+        }
+
+        @keyframes patternShift {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(5deg) scale(1.05); }
+        }
+
+        .page-title {
+            color: var(--text-light);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-new-employee {
+            background: var(--secondary-gradient);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            padding: 0.8rem 1.4rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            color: white;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            z-index: 2;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn-new-employee::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-new-employee:hover::before {
+            left: 100%;
+        }
+
+        .btn-new-employee:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+            color: white;
+            animation-play-state: paused;
+        }
+
+        /* Table container */
+        .table-container {
+            background: var(--table-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .table {
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .table thead th {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 3;
+        }
+
+        .table tbody tr {
+            background: transparent;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .table tbody tr:hover {
+            background: var(--table-hover);
+            backdrop-filter: blur(10px);
+            transform: translateX(5px);
+        }
+
+        .table tbody td {
+            color: var(--table-text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 1rem;
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            vertical-align: middle;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            border: 2px solid;
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            margin: 0 0.2rem;
+            background: transparent;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.4s ease;
+        }
+
+        .btn-action:hover::before {
+            left: 100%;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-edit {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-edit:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-delete {
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Alerts */
+        .alert {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+            color: var(--text-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: alertShine 2s ease-in-out infinite;
+        }
+
+        @keyframes alertShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .alert-success {
+            border-left-color: #10b981;
+        }
+        .alert-danger {
+            border-left-color: #ef4444;
+        }
+        .alert-warning {
+            border-left-color: #f59e0b;
+        }
+
+        /* Modal styles */
+        .modal-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: var(--secondary-gradient);
+            border: none;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* BOTÓN CERRAR */
+        .btn-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            opacity: 1;
+            color: white;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .btn-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        .btn-close::before {
+            content: '×';
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            color: var(--text-light);
+            font-weight: 500;
+            width: 100%;
+        }
+
+        [data-theme="dark"] .form-control {
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            transform: scale(1.02);
+        }
+
+        [data-theme="dark"] .form-control:focus {
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 4px rgba(255, 0, 110, 0.1);
+        }
+
+        .btn-save {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            padding: 0.8rem 1.4rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            color: white;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .btn-save::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-save:hover::before {
+            left: 100%;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            color: white;
+            animation-play-state: paused;
+        }
+
+        /* Language dropdown */
+        .language-dropdown {
+            position: fixed;
+            top: 75px;
+            left: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--glass-shadow);
+            min-width: 150px;
+            z-index: 10000;
+            display: none;
+            overflow: hidden;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 0.7rem 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            transition: var(--transition-fast);
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .language-option:hover {
+            background: rgba(79, 70, 229, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding-top: 60px;
+            }
+
+            .page-header {
+                padding: 1.5rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-header {
+                padding: 1.2rem;
+            }
+
+            .table thead th,
+            .table tbody td {
+                padding: 0.7rem;
+                font-size: 0.8rem;
+            }
+
+            .btn-action {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Top Controls -->
+    <div class="top-controls">
+        <!-- Language Selector -->
+        <div class="language-selector">
+            <div class="language-button" onclick="toggleLanguageDropdown()" id="btnLang">
+                <i class="fas fa-globe globe-icon"></i>
+                <span class="language-text" id="languageText">Idioma</span>
+                <i class="fas fa-chevron-down chevron-icon"></i>
+            </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-sun theme-icon sun"></i>
+            <i class="fas fa-moon theme-icon moon"></i>
+        </div>
+    </div>
+
+    <!-- Language Dropdown -->
+    <div class="language-dropdown" id="languageDropdown">
+        <div class="language-option" onclick="changeLanguage('es')" data-lang="es">
+            <i class="fas fa-flag"></i>
+            <span>Español</span>
+        </div>
+        <div class="language-option" onclick="changeLanguage('en')" data-lang="en">
+            <i class="fas fa-flag"></i>
+            <span>English</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Botón de regreso -->
+        <a href="/dashboard" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            <span id="backText">Volver al Dashboard</span>
+        </a>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title" id="pageTitle">Gestión de Empleados</h1>
+                    <p class="page-subtitle" id="pageSubtitle">Administra la información de tu equipo</p>
+                </div>
+                <button th:if="${@permissionService.canCreate('EMPLEADO')}" class="btn-new-employee" data-bs-toggle="modal" data-bs-target="#empleadoModal" id="newEmployeeBtn">
+                    <i class="fas fa-user-plus me-2"></i>
+                    <span id="newEmployeeText">Nuevo Empleado</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${success}" class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${success}">Éxito</span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}">Error</span>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tablaEmpleados">
+                    <thead>
+                        <tr>
+                            <th id="nameHeader">Nombre</th>
+                            <th id="lastNameHeader">Apellido</th>
+                            <th id="documentHeader">Documento</th>
+                            <th id="phoneHeader">Teléfono</th>
+                            <th id="salaryHeader">Salario</th>
+                            <th id="cityHeader">Ciudad</th>
+                            <th id="positionHeader">Cargo</th>
+                            <th id="actionsHeader">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="empleado : ${empleados}">
+                            <td th:text="${empleado.nombre}"></td>
+                            <td th:text="${empleado.apellido}"></td>
+                            <td th:text="${empleado.documento}"></td>
+                            <td th:text="${empleado.telefono}"></td>
+                            <td>$<span th:text="${empleado.salario}"></span></td>
+                            <td th:text="${empleado.ciudad}"></td>
+                            <td th:text="${empleado.cargo}"></td>
+                            <td>
+                                <button th:if="${@permissionService.canEdit('EMPLEADO')}" class="btn-action btn-edit edit-employee-btn"
+                                        data-id="[[${empleado.id}]]"
+                                        data-nombre="[[${empleado.nombre}]]"
+                                        data-apellido="[[${empleado.apellido}]]"
+                                        data-documento="[[${empleado.documento}]]"
+                                        data-telefono="[[${empleado.telefono}]]"
+                                        data-salario="[[${empleado.salario}]]"
+                                        data-ciudad="[[${empleado.ciudad}]]"
+                                        data-cargo="[[${empleado.cargo}]]"
+                                        title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form th:if="${@permissionService.canDelete('EMPLEADO')}" th:action="@{'/empleados/eliminar/' + ${empleado.id}}" 
+                                      method="post" 
+                                      style="display:inline;">
+                                    <button type="submit" 
+                                            class="btn-action btn-delete" 
+                                            onclick="return confirm('¿Seguro que desea eliminar este empleado?');" 
+                                            title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear/editar empleado -->
+    <div class="modal fade" id="empleadoModal" tabindex="-1" aria-labelledby="empleadoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="empleadoModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>
+                        <span id="modalTitle">Nuevo Empleado</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/empleados/guardar}" 
+                          method="post" 
+                          autocomplete="off" 
+                          id="empleadoForm">
+                        <input type="hidden" id="empleadoId" name="id" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="nameLabel">Nombre</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="nombre" 
+                                           id="nombreInput"
+                                           placeholder="Ingrese el nombre" 
+                                           required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="lastNameLabel">Apellido</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="apellido" 
+                                           id="apellidoInput"
+                                           placeholder="Ingrese el apellido" 
+                                           required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="documentLabel">Documento</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="documento" 
+                                           id="documentoInput"
+                                           placeholder="Ingrese el documento" 
+                                           required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="phoneLabel">Teléfono</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="telefono" 
+                                           id="telefonoInput"
+                                           placeholder="Ingrese el teléfono" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="salaryLabel">Salario</label>
+                                    <input type="number" 
+                                           step="0.01"
+                                           class="form-control" 
+                                           name="salario" 
+                                           id="salarioInput"
+                                           placeholder="Ingrese el salario" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" id="cityLabel">Ciudad</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           name="ciudad"
+                                           id="ciudadInput"
+                                           placeholder="Ingrese la ciudad" />
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label" id="positionLabel">Cargo</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           name="cargo"
+                                           id="cargoInput"
+                                           placeholder="Ingrese el cargo"
+                                           required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-save me-2"></i>
+                                <span id="saveButtonText">Guardar Empleado</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // TRADUCCIONES INTEGRADAS EN EL HTML
+        const translations = {
+            es: {
+                languageText: 'Idioma',
+                backText: 'Volver al Dashboard',
+                pageTitle: 'Gestión de Empleados',
+                pageSubtitle: 'Administra la información de tu equipo',
+                newEmployeeText: 'Nuevo Empleado',
+                nameHeader: 'Nombre',
+                lastNameHeader: 'Apellido',
+                documentHeader: 'Documento',
+                phoneHeader: 'Teléfono',
+                salaryHeader: 'Salario',
+                cityHeader: 'Ciudad',
+                positionHeader: 'Cargo',
+                actionsHeader: 'Acciones',
+                modalTitle: 'Nuevo Empleado',
+                modalTitleEdit: 'Editar Empleado',
+                nameLabel: 'Nombre',
+                lastNameLabel: 'Apellido',
+                documentLabel: 'Documento',
+                phoneLabel: 'Teléfono',
+                salaryLabel: 'Salario',
+                cityLabel: 'Ciudad',
+                positionLabel: 'Cargo',
+                saveButtonText: 'Guardar Empleado',
+                updateButtonText: 'Actualizar Empleado',
+                namePlaceholder: 'Ingrese el nombre',
+                lastNamePlaceholder: 'Ingrese el apellido',
+                documentPlaceholder: 'Ingrese el documento',
+                phonePlaceholder: 'Ingrese el teléfono',
+                salaryPlaceholder: 'Ingrese el salario',
+                cityPlaceholder: 'Ingrese la ciudad',
+                positionPlaceholder: 'Ingrese el cargo',
+                darkModeActivated: 'Modo oscuro activado',
+                lightModeActivated: 'Modo claro activado',
+                languageChangedSpanish: 'Idioma cambiado a Español',
+                languageChangedEnglish: 'Language changed to English',
+                employeeSaved: 'Empleado guardado exitosamente',
+                employeeUpdated: 'Empleado actualizado exitosamente'
+            },
+            en: {
+                languageText: 'Language',
+                backText: 'Back to Dashboard',
+                pageTitle: 'Employee Management',
+                pageSubtitle: 'Manage your team information',
+                newEmployeeText: 'New Employee',
+                nameHeader: 'Name',
+                lastNameHeader: 'Last Name',
+                documentHeader: 'Document',
+                phoneHeader: 'Phone',
+                salaryHeader: 'Salary',
+                cityHeader: 'City',
+                positionHeader: 'Position',
+                actionsHeader: 'Actions',
+                modalTitle: 'New Employee',
+                modalTitleEdit: 'Edit Employee',
+                nameLabel: 'Name',
+                lastNameLabel: 'Last Name',
+                documentLabel: 'Document',
+                phoneLabel: 'Phone',
+                salaryLabel: 'Salary',
+                cityLabel: 'City',
+                positionLabel: 'Position',
+                saveButtonText: 'Save Employee',
+                updateButtonText: 'Update Employee',
+                namePlaceholder: 'Enter name',
+                lastNamePlaceholder: 'Enter last name',
+                documentPlaceholder: 'Enter document',
+                phonePlaceholder: 'Enter phone',
+                salaryPlaceholder: 'Enter salary',
+                cityPlaceholder: 'Enter city',
+                positionPlaceholder: 'Enter position',
+                darkModeActivated: 'Dark mode activated',
+                lightModeActivated: 'Light mode activated',
+                languageChangedEnglish: 'Language changed to English',
+                employeeSaved: 'Employee saved successfully',
+                employeeUpdated: 'Employee updated successfully'
+            }
+        };
+
+        // Variables globales
+        let currentEditingId = null;
+
+        // FUNCIÓN PARA CAMBIAR IDIOMA
+        function changeLanguage(lang) {
+            const t = translations[lang];
+
+            // Actualizar todos los textos
+            document.getElementById('languageText').textContent = t.languageText;
+            document.getElementById('backText').textContent = t.backText;
+            document.getElementById('pageTitle').textContent = t.pageTitle;
+            document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+            document.getElementById('newEmployeeText').textContent = t.newEmployeeText;
+            document.getElementById('nameHeader').textContent = t.nameHeader;
+            document.getElementById('lastNameHeader').textContent = t.lastNameHeader;
+            document.getElementById('documentHeader').textContent = t.documentHeader;
+            document.getElementById('phoneHeader').textContent = t.phoneHeader;
+            document.getElementById('salaryHeader').textContent = t.salaryHeader;
+            document.getElementById('cityHeader').textContent = t.cityHeader;
+            document.getElementById('positionHeader').textContent = t.positionHeader;
+            document.getElementById('actionsHeader').textContent = t.actionsHeader;
+            document.getElementById('modalTitle').textContent = currentEditingId ? t.modalTitleEdit : t.modalTitle;
+            document.getElementById('nameLabel').textContent = t.nameLabel;
+            document.getElementById('lastNameLabel').textContent = t.lastNameLabel;
+            document.getElementById('documentLabel').textContent = t.documentLabel;
+            document.getElementById('phoneLabel').textContent = t.phoneLabel;
+            document.getElementById('salaryLabel').textContent = t.salaryLabel;
+            document.getElementById('cityLabel').textContent = t.cityLabel;
+            document.getElementById('positionLabel').textContent = t.positionLabel;
+            document.getElementById('saveButtonText').textContent = currentEditingId ? t.updateButtonText : t.saveButtonText;
+
+            // Actualizar placeholders
+            document.getElementById('nombreInput').placeholder = t.namePlaceholder;
+            document.getElementById('apellidoInput').placeholder = t.lastNamePlaceholder;
+            document.getElementById('documentoInput').placeholder = t.documentPlaceholder;
+            document.getElementById('telefonoInput').placeholder = t.phonePlaceholder;
+            document.getElementById('salarioInput').placeholder = t.salaryPlaceholder;
+            document.getElementById('ciudadInput').placeholder = t.cityPlaceholder;
+            document.getElementById('cargoInput').placeholder = t.positionPlaceholder;
+
+            // Guardar preferencia
+            localStorage.setItem('language', lang);
+
+            // Cerrar dropdown
+            const dropdown = document.getElementById('languageDropdown');
+            const languageBtn = document.getElementById('btnLang');
+            dropdown.classList.remove('show');
+            languageBtn.classList.remove('active');
+
+            // Mostrar notificación
+            const message = lang === 'es' ? t.languageChangedSpanish : t.languageChangedEnglish;
+            showNotification(message, 'success');
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            const currentLang = getCurrentLanguage();
+            const t = translations[currentLang];
+
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            // Show notification
+            const message = newTheme === 'dark' ? t.darkModeActivated : t.lightModeActivated;
+            showNotification(message, 'success');
+        }
+
+        // Language functions
+        function toggleLanguageDropdown() {
+            const btn = document.getElementById('btnLang');
+            const dropdown = document.getElementById('languageDropdown');
+
+            const rect = btn.getBoundingClientRect();
+            dropdown.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+            dropdown.style.left = (rect.left + window.scrollX) + 'px';
+
+            dropdown.classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+
+        function getCurrentLanguage() {
+            return localStorage.getItem('language') || 'es';
+        }
+
+        // Edit employee function
+        function editEmployee(id, nombre, apellido, documento, telefono, salario, ciudad, cargo) {
+            const currentLang = getCurrentLanguage();
+            const t = translations[currentLang];
+            currentEditingId = id;
+            document.getElementById('modalTitle').textContent = t.modalTitleEdit;
+            document.getElementById('saveButtonText').textContent = t.updateButtonText;
+            document.getElementById('empleadoForm').action = '/empleados/actualizar/' + id;
+            document.getElementById('empleadoId').value = id;
+            document.getElementById('nombreInput').value = nombre;
+            document.getElementById('apellidoInput').value = apellido;
+            document.getElementById('documentoInput').value = documento;
+            document.getElementById('telefonoInput').value = telefono;
+            document.getElementById('salarioInput').value = salario;
+            document.getElementById('ciudadInput').value = ciudad;
+            document.getElementById('cargoInput').value = cargo;
+            const modal = new bootstrap.Modal(document.getElementById('empleadoModal'));
+            modal.show();
+        }
+
+        // Abrir modal para nuevo empleado
+        document.getElementById('newEmployeeBtn').addEventListener('click', function() {
+            const currentLang = getCurrentLanguage();
+            const t = translations[currentLang];
+            currentEditingId = null;
+            // Reset campos
+            document.getElementById('empleadoId').value = '';
+            document.getElementById('nombreInput').value = '';
+            document.getElementById('apellidoInput').value = '';
+            document.getElementById('documentoInput').value = '';
+            document.getElementById('telefonoInput').value = '';
+            document.getElementById('salarioInput').value = '';
+            document.getElementById('ciudadInput').value = '';
+            document.getElementById('cargoInput').value = '';
+            // Reset títulos y action
+            document.getElementById('modalTitle').textContent = t.modalTitle;
+            document.getElementById('saveButtonText').textContent = t.saveButtonText;
+            document.getElementById('empleadoForm').action = '/empleados/guardar';
+        });
+
+        // Delegación de eventos para editar empleado
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.edit-employee-btn')) {
+                const btn = e.target.closest('.edit-employee-btn');
+                editEmployee(
+                    btn.getAttribute('data-id'),
+                    btn.getAttribute('data-nombre'),
+                    btn.getAttribute('data-apellido'),
+                    btn.getAttribute('data-documento'),
+                    btn.getAttribute('data-telefono'),
+                    btn.getAttribute('data-salario'),
+                    btn.getAttribute('data-ciudad'),
+                    btn.getAttribute('data-cargo')
+                );
+            }
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function (event) {
+            const languageSelector = document.querySelector('.language-selector');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageBtn = document.getElementById('btnLang');
+
+            if (!languageSelector.contains(event.target) && !languageDropdown.contains(event.target)) {
+                languageDropdown.classList.remove('show');
+                languageBtn.classList.remove('active');
+            }
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 25px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 10001;
+                min-width: 320px;
+                padding: 1rem 1.5rem;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--glass-border);
+                border-radius: var(--border-radius);
+                box-shadow: var(--glass-shadow);
+                color: var(--text-light);
+                font-weight: 500;
+                text-align: center;
+            `;
+
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.8rem;">
+                    <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 3000);
+        }
+
+        // Auto-hide alerts
+        setTimeout(function () {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+
+        // Reset modal when closed
+        document.getElementById('empleadoModal').addEventListener('hidden.bs.modal', function () {
+            const currentLang = getCurrentLanguage();
+            const t = translations[currentLang];
+            
+            currentEditingId = null;
+            
+            // Reset modal title
+            document.getElementById('modalTitle').textContent = t.modalTitle;
+            document.getElementById('saveButtonText').textContent = t.saveButtonText;
+            
+            // Reset form action
+            document.getElementById('empleadoForm').action = '/empleados/guardar';
+            
+            // Reset form
+            const form = this.querySelector('form');
+            if (form) {
+                form.reset();
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedLang = localStorage.getItem('language') || 'es';
+
+            document.body.setAttribute('data-theme', savedTheme);
+            changeLanguage(savedLang);
+        });
+    </script>
+</body>
+</html>
